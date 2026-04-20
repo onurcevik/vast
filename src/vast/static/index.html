@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>VAST — Transcription</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <div class="layout">
+      <header class="header">
+        <h1 class="title">VAST</h1>
+        <p class="subtitle">Video &amp; Audio Search Toolkit — transcribe uploads or URLs</p>
+      </header>
+
+      <main class="main-stack">
+        <section class="band band-new-job" aria-labelledby="new-job-heading">
+          <h2 id="new-job-heading" class="band-title">New job</h2>
+
+          <div class="tabs" role="tablist">
+            <button type="button" class="tab tab-active" id="tab-url" role="tab" aria-selected="true" aria-controls="panel-url">
+              From URL
+            </button>
+            <button type="button" class="tab" id="tab-upload" role="tab" aria-selected="false" aria-controls="panel-upload">
+              Upload file
+            </button>
+          </div>
+
+          <div id="panel-url" class="tab-panel" role="tabpanel" aria-labelledby="tab-url">
+            <form id="form-url" class="form" novalidate>
+              <label class="label" for="url-input">HTTPS URL to audio or video</label>
+              <div class="form-row">
+                <input class="input" type="url" id="url-input" name="url" placeholder="https://example.com/audio.wav" required autocomplete="off" />
+                <button type="submit" class="btn btn-primary" id="url-submit">Create job</button>
+              </div>
+            </form>
+          </div>
+
+          <div id="panel-upload" class="tab-panel" role="tabpanel" aria-labelledby="tab-upload" hidden>
+            <form id="form-upload" class="form" novalidate>
+              <label class="label" for="file-input">Audio or video file(s)</label>
+              <input
+                class="input file-input"
+                type="file"
+                id="file-input"
+                name="file"
+                multiple
+              />
+              <p class="form-hint">
+                Select one or more files (<kbd>Ctrl</kbd>+click on Linux/Windows, <kbd>⌘</kbd>+click on Mac). Unsupported types are rejected by the server.
+              </p>
+              <div class="upload-progress-wrap hidden" id="upload-progress-wrap" aria-live="polite">
+                <span class="upload-label" id="upload-progress-label">Uploading</span>
+                <progress id="upload-progress" class="progress progress-upload" max="100" value="0"></progress>
+                <span class="upload-pct" id="upload-pct">0%</span>
+              </div>
+              <button type="submit" class="btn btn-primary" id="upload-submit">Upload &amp; create job(s)</button>
+            </form>
+          </div>
+
+          <p class="form-error hidden" id="form-error" role="alert"></p>
+        </section>
+
+        <section class="band band-jobs" aria-labelledby="jobs-heading">
+          <h2 id="jobs-heading" class="band-title">Jobs</h2>
+          <p id="jobs-loading" class="jobs-loading" aria-live="polite" aria-busy="true">Loading jobs…</p>
+          <p class="empty-hint hidden" id="jobs-empty">No jobs yet. Create one above.</p>
+          <div class="table-wrap hidden" id="jobs-table-wrap">
+            <table class="jobs-table" aria-label="Jobs">
+              <thead>
+                <tr>
+                  <th scope="col">Status</th>
+                  <th scope="col">Time</th>
+                  <th scope="col">Source</th>
+                  <th scope="col">Action</th>
+                </tr>
+              </thead>
+              <tbody id="job-table-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="band band-detail" aria-labelledby="detail-heading">
+          <h2 id="detail-heading" class="band-title">Selected job</h2>
+          <div id="job-detail" class="job-detail">
+            <div id="job-detail-inner"></div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <span>API: <code>/jobs</code> · <code>/health</code></span>
+        <span class="footer-note" id="footer-jobs-limit"></span>
+      </footer>
+
+      <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+    </div>
+    <script src="/app.js" defer></script>
+  </body>
+</html>

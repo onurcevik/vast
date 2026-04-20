@@ -1,0 +1,53 @@
+services:
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 3
+
+  api:
+    build:
+      context: .
+      target: api
+    ports:
+      - "8000:8000"
+    volumes:
+      - vast-data:/app/data
+    environment:
+      VAST_DATABASE_URL: "sqlite:////app/data/vast.db"
+      VAST_REDIS_URL: "redis://redis:6379/0"
+      VAST_STORAGE_ROOT: "/app/data/blobs"
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      start_period: 15s
+      retries: 3
+
+  worker:
+    build:
+      context: .
+      target: worker
+      args:
+        WHISPER_TORCH: ${WHISPER_TORCH:-cpu}
+    volumes:
+      - vast-data:/app/data
+      - whisper-cache:/root/.cache/whisper
+    environment:
+      VAST_DATABASE_URL: "sqlite:////app/data/vast.db"
+      VAST_REDIS_URL: "redis://redis:6379/0"
+      VAST_STORAGE_ROOT: "/app/data/blobs"
+      VAST_WORKER_CONCURRENCY: "1"
+    depends_on:
+      api:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+
+volumes:
+  vast-data:
+  whisper-cache:

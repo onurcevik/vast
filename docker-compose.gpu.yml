@@ -1,0 +1,12 @@
+# Optional GPU for the worker (NVIDIA Container Toolkit required).
+# Usage: docker compose -f docker-compose.yml -f docker-compose.gpu.yml up --build
+services:
+  worker:
+    build:
+      args:
+        WHISPER_TORCH: cuda
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - capabilities: [gpu]
